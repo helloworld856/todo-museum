@@ -1,0 +1,8 @@
+# Local exhibits and generated reports
+/museum/
+/collection.json
+/todoseum-*.png
+*.zip
+node_modules/
+.DS_Store
+Thumbs.db

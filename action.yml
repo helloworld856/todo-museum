@@ -1,0 +1,20 @@
+name: TODOseum
+description: Generate a standalone gallery and a README badge from Git comment history.
+inputs:
+  path:
+    description: Checked-out Git working tree to inspect
+    default: "."
+    required: false
+  output:
+    description: New directory for the gallery, JSON, report and SVG badge
+    default: "museum"
+    required: false
+runs:
+  using: composite
+  steps:
+    - name: Create offline museum
+      shell: bash
+      env:
+        MUSEUM_SOURCE: ${{ inputs.path }}
+        MUSEUM_OUTPUT: ${{ inputs.output }}
+      run: node "$GITHUB_ACTION_PATH/scan.cjs" "$MUSEUM_SOURCE" --out "$MUSEUM_OUTPUT"

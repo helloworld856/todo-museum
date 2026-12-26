@@ -1,0 +1,31 @@
+name: Check TODOseum
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - run: npm test
+      - name: Verify the composite action
+        uses: ./
+      - name: Attach the gallery on manual runs
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v7
+        with:
+          name: todo-museum
+          path: museum/
+          if-no-files-found: error
+          retention-days: 7
