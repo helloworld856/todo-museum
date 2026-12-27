@@ -69,12 +69,13 @@ function scan(directory, {full=false, today=new Date().toISOString().slice(0,10)
   return {report,locations:picks.map(p=>p.file+':'+p.number)};
 }
 
-function main(argv){
+function main(argv, {quick=false}={}){
   if(argv.includes('--help')||argv.includes('-h')){
-    console.log('node scan.cjs [仓库] --out <新目录> [--locate]\nnode scan.cjs [仓库] [collection.json] [--locate]');
+    console.log(quick?'todoseum [仓库] [--out 新目录] [--locate] [--no-open]\n默认在当前目录生成 museum 并打开展厅。':
+      'node scan.cjs [仓库] --out <新目录> [--locate]\nnode scan.cjs [仓库] [collection.json] [--locate]');
     return;
   }
-  const args=argv.filter(a=>a!=='--locate');
+  const args=argv.filter(a=>a!=='--locate' && !(quick && a==='--no-open'));
   let out;
   const i=args.indexOf('--out');
   if(i>=0){
@@ -82,7 +83,12 @@ function main(argv){
     if(!out || out.startsWith('-'))throw Error('--out 后需要指定一个新目录。');
     args.splice(i,2);
   }
+  if(quick && !out){
+    out='museum';
+    for(let n=2;fs.existsSync(out);n++)out='museum-'+n;
+  }
   if(args.length>(out?1:2) || args.some(a=>a.startsWith('-')))throw Error('参数不正确，请运行 node scan.cjs --help。');
+  if(quick)console.log('TODOseum  ·  正在发掘 HEAD 中的注释…');
   const {report,locations}=scan(args[0]||'.',{full:Boolean(out)});
   if(report.shallow)console.warn('这是浅克隆，较早的修改可能查不到。');
   if(report.skipped)console.warn('跳过 '+report.skipped+' 个无法完整读取的文件。');
@@ -91,19 +97,29 @@ function main(argv){
     writeExhibition(out,report);
     const entry=path.join(out,'index.html').split(path.sep).join('/');
     console.log('找到 '+report.total+' 条注释。用浏览器打开 '+JSON.stringify(entry)+' 查看票根。');
+    if(quick && !argv.includes('--no-open') && !process.env.CI){
+      const file=path.resolve(entry);
+      const viewer=process.platform==='win32'?path.join(process.env.SystemRoot||'C:/Windows','explorer.exe'):
+        process.platform==='darwin'?'open':'xdg-open';
+      const opened=spawnSync(viewer,[file],{windowsHide:true,stdio:'ignore',timeout:10000});
+      if(opened.error || (process.platform!=='win32' && opened.status!==0)){
+        console.warn('未能自动打开浏览器，请手动打开上面的 HTML 文件。');
+      }
+    }
   }else{
     if(!report.items.length)throw Error('没找到匹配的注释。仍要生成报告，可以加 --out 和一个新目录名。');
     fs.writeFileSync(args[1]||'collection.json',JSON.stringify(report,null,2)+'\n',{flag:'wx'});
-    console.log('已写入 '+report.items.length+' 条记录。点页面上的「打开报告」选择这个 JSON 文件。');
+    console.log('已写入 '+report.items.length+' 条记录。点页面上的「导入报告」选择这个 JSON 文件。');
   }
   if(argv.includes('--locate'))locations.forEach((where,i)=>console.log(i+1,JSON.stringify(where)));
 }
-if(require.main===module){
+function run(options){
   try{
-    main(process.argv.slice(2));
+    main(process.argv.slice(2),options);
   }catch(err){
     console.error(err.code==='EEXIST'?'输出位置已存在，请指定新目录或文件名。':err.message);
     process.exitCode=1;
   }
 }
-module.exports={scan};
+if(require.main===module)run();
+module.exports={scan,run};

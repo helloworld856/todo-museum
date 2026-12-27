@@ -3,603 +3,144 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TODOseum — 祖传 TODO 博物馆</title>
-<meta name="description" content="找出仓库里最久没改的那行 TODO，印一张票留念。">
 <meta name="referrer" content="no-referrer">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2323362e'/%3E%3Cpath stroke='%23f6eace' stroke-width='4' d='M7 26l8-20m1 20 8-20'/%3E%3C/svg%3E">
-<style>
-:root {
-  --paper:#f3f1e9;
-  --ink:#1e342d;
-  --muted:#58635b;
-  --rule:#c1c5b8;
-  --red:#a13b24;
-  --mono:Consolas, "SFMono-Regular", monospace;
-  font:16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
-  color:var(--ink);
-  background:var(--paper);
-}
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body,h1,h2,p{margin:0}
-body{min-height:100vh}
-main{width:min(1056px,92%);margin:auto;padding:24px 0 40px}
-header,.tools,.row,.pager,.field-title,.foot,.options,.label-wrap,button{display:flex;align-items:center}
-header,.row,.foot,.field-title{justify-content:space-between;gap:10px}
-header{padding-bottom:18px;border-bottom:1px solid var(--ink)}
-h1{display:flex;align-items:baseline;font:700 30px Georgia,serif;letter-spacing:-1.5px}
-h1::before{content:"//";color:var(--red);font:italic 700 28px var(--mono);letter-spacing:-4px;margin-right:10px}
-h1 small{font:500 15px/1.4 "Microsoft YaHei",sans-serif;letter-spacing:1px;margin-left:16px}
-input,select,button{font:inherit;color:inherit;border:0;background:none;padding:0;border-radius:0}
-input,select{min-width:0;width:100%}
-select,button,.options{cursor:pointer}
-button{font-size:14px;justify-content:center;gap:7px}
-button:hover{color:var(--red)}
-:focus-visible{outline:2px solid var(--red);outline-offset:3px}
-button:disabled{opacity:.45;cursor:default}
-svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none}
-.tools{gap:24px}
-#import{border:1px solid currentColor;padding:6px 13px;border-radius:3px}
-#import:hover{background:#fffdf5}
-.content{width:min(872px,100%);margin:0 auto}
-.row{margin:clamp(17px,3vh,32px) 0 13px;flex-wrap:wrap}
-.label-wrap{gap:6px;flex-wrap:wrap}
-#heading{font-size:14px;font-weight:500;letter-spacing:.04em}
-#examples,#undo{color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:.25em}
-.pager{gap:9px}
-.pager button{width:34px;height:32px;border:1px solid var(--rule);border-radius:2px}
-.pager button:enabled:hover{color:var(--ink);border-color:var(--ink)}
-.pager button svg{width:17px}
-.select-no{position:relative;min-width:65px;display:flex;align-items:center;justify-content:center}
-#counter{font:15px var(--mono);pointer-events:none}
-#collection{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
-.select-no:focus-within{outline:2px solid var(--red)}
-figure{margin:0;position:relative}
-canvas{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 1px #34281021) drop-shadow(0 12px 13px #503f1e1f)}
-#ticket{cursor:zoom-in}
-#zoom{color:var(--muted);width:29px;height:29px;cursor:zoom-in}
-#zoom svg{width:16px;height:16px}
-#zoom:hover{color:var(--red)}
-#viewer{width:min(1440px,98vw);max-width:98vw;max-height:95vh;background:transparent;padding:0;color:white}
-#viewer .scroll{overflow:auto}
-#viewer img{display:block;width:100%;min-width:750px}
-#viewer button{color:white;margin:0 0 10px auto;font-size:16px}
-#viewer::backdrop{background:#0d1915eb}
-.editor{margin-top:clamp(24px,4vh,39px)}
-.form{display:grid;grid-template-columns:108px 156px minmax(0,1fr) auto;column-gap:22px;row-gap:17px;align-items:end}
-.field{display:block;min-width:0}
-.field>span,.field-title{margin-bottom:3px;font-size:13px;color:var(--muted)}
-.field input,.field select{height:39px;border-bottom:1px solid #8c9589;display:block}
-.field input:focus,.field select:focus{border-color:var(--ink);outline:0;box-shadow:0 1px var(--ink)}
-#tag{font:600 17px var(--mono)}
-#day{font:16px var(--mono)}
-#save{background:var(--ink);color:#fffef7;border-radius:3px;font-size:15px;height:43px;padding:0 19px}
-#save:enabled:hover{background:#304e40}
-#save:active{transform:translateY(1px)}
-.foot{font-size:13px;color:var(--muted);margin-top:18px;flex-wrap:wrap}
-.options{gap:7px;font-size:14px;color:var(--ink)}
-#retired{width:16px;height:16px;accent-color:var(--red)}
-#source{margin-right:auto}
-#notice,#error{color:#94331e;font-size:14px}
-#notice:not(:empty),#error:not(:empty){margin:15px 0}
-dialog{border:0;background:#fbf8ef;color:inherit;width:min(520px,92%);padding:29px;border-radius:4px}
-dialog::backdrop{background:#14241c91}
-dialog h2{font:600 24px "Songti SC", SimSun,serif}
-dialog p{font-size:15px;margin-top:16px}
-#close{float:right;font-size:26px;width:30px;height:30px}
-code,pre{font:14px/1.6 var(--mono)}
-pre{background:#e8eadf;padding:11px 15px;white-space:pre-wrap;overflow-wrap:anywhere}
-#stats{margin-top:20px;padding-bottom:12px;border-bottom:1px solid var(--rule);font-size:14px}
-summary{cursor:pointer;font-weight:600}
-#stats p{color:var(--muted);margin-top:8px}
-#years{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px 24px;margin:14px 0}
-.statsrow{display:grid;align-items:center;grid-template-columns:38px auto minmax(24px,max-content);gap:8px;font:14px var(--mono)}
-.statsrow i{height:7px;background:linear-gradient(90deg,var(--red) var(--fill),#d9d9ca 0)}
-body.drag::before{content:"松开鼠标，打开报告";position:fixed;inset:10px;display:grid;place-items:center;z-index:3;border:2px dashed var(--ink);background:#faf8eaf5;font-size:21px;pointer-events:none}
-@media(max-width:800px){
-  .form{grid-template-columns:100px 145px 1fr;column-gap:18px}
-  #save{grid-column:1/-1}
-}
-@media(max-width:620px){
-  main{padding:17px 0 28px;width:91%}
-  header{padding-bottom:13px}
-  h1{font-size:24px}
-  h1::before{font-size:22px;margin-right:8px}
-  h1 small{display:none}
-  .tools{gap:13px}
-  .tools button{font-size:13px}
-  #import{padding:6px 9px}
-  #import svg{display:none}
-  .form{grid-template-columns:1fr 1.6fr}
-  .caption{grid-column:1/-1}
-  #title{font-size:16px}
-  #save{height:47px}
-  .pager{gap:5px}
-  #counter{font-size:14px}
-  .row{margin-top:17px;margin-bottom:10px}
-  .foot{gap:13px}
-  #basis{width:100%}
-  #heading{font-size:13px}
-}
-@media(max-width:380px){
-  .tools{gap:10px}
-  #import{padding:5px}
-  h1{font-size:22px}
-  .label-wrap{gap:3px}
-  .row{gap:4px}
-  .pager button{width:29px}
-}
-</style>
+<meta name="description" content="给代码里最古老的 TODO 印一张博物馆门票。Turn long-lived Git comments into museum tickets.">
+<title>TODOseum · 祖传 TODO 博物馆</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231c4538'/%3E%3Cpath stroke='%23f6eace' stroke-width='3' d='M8 24l6-16m3 16 6-16'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="web/style.css">
 </head>
 <body>
-<main>
-  <header>
-    <h1>TODOseum<small>祖传 TODO 博物馆</small></h1>
-    <div class="tools">
-      <button id="guide">使用说明</button>
-      <button id="import"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V5h7l3 3h8v3M3 19h16l3-8H6z"/></svg>打开报告</button>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 18V5a1 1 0 0 1 1-1h5l3 3h8a1 1 0 0 1 1 1v2M3 19h16l3-8H6z"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.2" ry="9"/><path d="M3 12h18"/></symbol>
+  <symbol id="terminal" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3.5"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
+  <symbol id="left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+  <symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8.2 8.2 0 1 1 .9 7M4 5v5h5"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+  <symbol id="close-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 13 5 5L20 7"/></symbol>
+  <symbol id="stamp-icon" viewBox="0 0 24 24"><path d="M5 21h14M4 18v-2q0-3 3-3h2q2-2 0-5a3.5 3.5 0 1 1 6 0q-2 3 0 5h2q3 0 3 3v2z"/></symbol>
+  <symbol id="copy-icon" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 16V5a2 2 0 0 1 2-2h10"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+</svg>
+<header>
+  <div class="wrap top">
+    <a class="brand" href="#/tickets">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor" stroke="none"/>
+        <g stroke="#fff9e6" stroke-width="2"><path d="m6.5 13 11.5-6 11.5 6H6.5ZM7 28h22M9 24.8h18M13.5 16.5l-3.2 8m9.3-8-3.2 8m9.3-8-3.2 8"/></g>
+      </svg>TODOseum
+    </a>
+    <nav>
+      <a href="#/tickets" data-i="tickets" aria-current="page"></a>
+      <a href="#/report" data-i="report"></a>
+      <a href="#/awards" data-i="awards"></a>
+    </nav>
+    <div class="toolbar">
+      <button id="lang"><svg><use href="#globe"/></svg><span data-i="switchLang"></span></button>
+      <button id="import" class="pill"><svg><use href="#folder"/></svg><span data-i="open"></span></button>
+      <input id="file" hidden type="file" accept=".json,application/json">
     </div>
-  </header>
-  <input id="file" hidden type="file" accept=".json,application/json">
-  <div class="content">
-    <details id="stats" hidden>
-      <summary id="summary"></summary>
-      <p id="composition"></p>
-      <div id="years"></div>
-      <p>按注释最后改动的年份统计。下方最多列 100 条。</p>
-    </details>
-    <p id="notice" role="status"></p>
-    <div class="row">
-      <div class="label-wrap">
-        <h2 id="heading">示例</h2>
-        <button id="zoom" aria-label="放大票根" title="放大查看"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg></button>
-        <button id="examples" hidden>看示例</button>
-      </div>
-      <div class="pager">
-        <button id="prev" aria-label="上一张" title="上一张（←）"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6"/></svg></button>
-        <div class="select-no" title="跳到指定记录">
-          <span id="counter" aria-hidden="true"></span>
-          <select id="collection" aria-label="选择记录"></select>
-        </div>
-        <button id="next" aria-label="下一张" title="下一张（→）"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
-      </div>
-    </div>
-    <figure>
-      <canvas id="ticket" width="1440" height="752" role="img" aria-label="票根预览"></canvas>
-    </figure>
-    <section class="editor" aria-label="编辑票根">
-      <div class="form">
-        <label class="field"><span>标记</span><select id="tag"><option>TODO</option><option>FIXME</option><option>HACK</option></select></label>
-        <label class="field"><span>上次修改</span><input id="day" type="date" min="1970-01-01"></label>
-        <div class="field caption">
-          <div class="field-title"><label for="title">票面注释</label><button id="undo" hidden>还原</button></div>
-          <input id="title" type="text" maxlength="36" autocomplete="off" placeholder="选填，只写你想公开的内容">
-        </div>
-        <button id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>保存 PNG</button>
-      </div>
-      <div class="foot">
-        <label class="options"><input id="retired" type="checkbox">盖上退役章</label>
-        <span id="source" role="status"></span>
-        <span id="basis"></span>
-      </div>
-    </section>
-    <p id="error" role="alert"></p>
   </div>
-  <dialog id="instructions" aria-labelledby="intro">
-    <button id="close" aria-label="关闭">×</button>
-    <h2 id="intro">翻翻自己的仓库</h2>
-    <p>在源码目录打开终端，装好 Git 和 Node.js 后运行下面这条命令。把路径换成你要扫的仓库，输出目录要用一个新名字。</p>
-    <pre>node scan.cjs "D:/projects/my-app" --out museum</pre>
-    <p>双击生成的 <code>museum/index.html</code> 就能看。也可以把 <code>collection.json</code> 拖到本页。</p>
-    <p>报告里没有注释原文、作者和文件名。想在票上写点什么，自己填就行。改完那行代码后，还可以盖个退役章。</p>
-    <p>天数从 <code>git blame</code> 记录的上次修改日算起，按 UTC 日期计算。代码格式化也可能改变这个日期。</p>
-  </dialog>
-  <dialog id="viewer" aria-label="票根大图">
-    <button id="dismiss">关闭 ×</button>
-    <div class="scroll"><img id="large" alt="票根原图"></div>
-  </dialog>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div><h1 id="heading"></h1><p id="subtitle"></p></div>
+    <button class="guide quiet" id="guide"><svg><use href="#terminal"/></svg><span data-i="scan"></span><svg class="small"><use href="#right"/></svg></button>
+  </div>
+  <div id="notice" role="status" hidden></div>
+  <section id="tickets">
+    <div class="workspace">
+      <div class="stage">
+        <button id="zoom" data-label="zoom">
+          <canvas id="ticket" width="1440" height="752" role="img"></canvas>
+          <canvas id="imprint" width="200" height="130" aria-hidden="true"></canvas>
+        </button>
+        <p id="legend"></p>
+        <div class="controls">
+          <div class="collection-wrap">
+            <select id="source" data-label="source"></select>
+          </div>
+          <div class="pager">
+            <button id="prev" class="round" data-label="prev"><svg><use href="#left"/></svg></button>
+            <div class="counter-wrap"><span id="counter" aria-hidden="true"></span><select id="collection" data-label="jump"></select></div>
+            <button id="next" class="round" data-label="next"><svg><use href="#right"/></svg></button>
+          </div>
+          <button id="expand-ticket" class="round" data-label="zoom"><svg><use href="#expand"/></svg></button>
+        </div>
+      </div>
+      <aside class="card editor">
+        <div class="row">
+          <h2 data-i="edit"></h2>
+          <button id="undo" class="link"><svg><use href="#reset"/></svg><span data-i="reset"></span></button>
+        </div>
+        <fieldset class="segmented">
+          <legend class="sr" data-i="marker"></legend>
+          <label><input name="tag" value="TODO" type="radio" checked><span>TODO</span></label>
+          <label><input name="tag" value="FIXME" type="radio"><span>FIXME</span></label>
+          <label><input name="tag" value="HACK" type="radio"><span>HACK</span></label>
+        </fieldset>
+        <label class="field"><span data-i="day"></span><input id="day" type="date" min="1970-01-01" required></label>
+        <label class="field"><span class="row"><span data-i="caption"></span><small id="length"></small></span>
+          <input id="title" type="text" maxlength="64" autocomplete="off" data-hint="titleHint"></label>
+        <label class="switch"><svg><use href="#stamp-icon"/></svg><span data-i="retire"></span><input type="checkbox" role="switch" id="retired"></label>
+        <div id="farewell" hidden>
+          <label class="field"><span data-i="signature"></span><input id="signature" maxlength="18" autocomplete="off" data-hint="signHint"></label>
+          <label class="field"><span data-i="tribute"></span><input id="tribute" maxlength="44" autocomplete="off" data-hint="tributeHint"></label>
+          <small id="retire-day"></small>
+        </div>
+        <p id="error" role="alert"></p>
+        <button id="save" class="primary"><svg><use href="#download"/></svg><span data-i="save"></span></button>
+      </aside>
+    </div>
+    <div class="row shelf-heading"><h2 data-i="specimens"></h2><button id="auto" class="link" data-i="auto"></button></div>
+    <div id="plates"></div>
+  </section>
+  <section id="report" hidden>
+    <div class="report-layout">
+      <div class="report-sheet card">
+        <div class="row"><h2 id="overview"></h2><span id="scope"></span></div>
+        <div id="metrics"></div>
+        <div id="counts"></div>
+        <h2 id="time-heading" data-i="byYear"></h2>
+        <div id="years"></div>
+        <p id="notes"></p>
+        <button class="primary" id="to-tickets"></button>
+      </div>
+      <div class="poster">
+        <button id="zoom-poster" data-label="enlarge"><canvas id="poster" width="1080" height="1350" role="img"></canvas></button>
+        <button class="primary" id="save-poster"><svg><use href="#download"/></svg><span id="poster-button"></span></button>
+      </div>
+    </div>
+  </section>
+  <section id="awards" hidden>
+    <div class="row"><h2 id="progress"></h2><span id="award-source"></span></div>
+    <div id="badges"></div>
+  </section>
 </main>
+<footer class="wrap"><span><svg><use href="#lock"/></svg><span data-i="privacy"></span></span><a href="https://github.com/helloworld856/todo-museum" target="_blank" rel="noreferrer">GitHub ↗</a></footer>
+<dialog id="instructions" aria-labelledby="help-heading">
+  <button id="close" class="round" data-label="close"><svg><use href="#close-icon"/></svg></button>
+  <h2 id="help-heading" data-i="scan"></h2>
+  <p data-i="how"></p>
+  <div class="snippet"><code id="command">todoseum</code><button id="copy" data-label="copy"><svg><use href="#copy-icon"/></svg></button></div>
+  <p data-i="install"></p>
+  <pre>node cli.cjs "/path/to/repo"</pre>
+  <p data-i="howOpen"></p>
+  <p data-i="howDate"></p>
+  <p data-i="howPrivate"></p>
+</dialog>
+<dialog id="viewer">
+  <button id="dismiss" class="round" data-label="close"><svg><use href="#close-icon"/></svg></button>
+  <div class="scroll"><img id="large" alt=""></div>
+</dialog>
+<p id="toast" role="status" hidden></p>
 <script type="application/json" id="snapshot">null</script>
-<script>
-'use strict';
-const $=id=>document.getElementById(id);
-const paper=$('ticket'), c=paper.getContext('2d');
-const ink='#213b33',red='#a74229',cream='#f5ecd3',sand='#d9cfb0';
-const today=new Date().toISOString().slice(0,10);
-const dayMs=86400000;
-$('day').max=today;
-const examples=[
-  {tag:'TODO', day:'2016-11-03', title:'等不用兼容 IE 了，删掉这段。'},
-  {tag:'FIXME',day:'2019-07-18',title:'姓和名中间有空格，发票只印了姓。'},
-  {tag:'HACK', day:'2021-03-08',title:'少等 200ms，小票就打两遍。'}
-];
-let list=[], current=0, catalog=null, inMuseum=false;
-function line(x,y,a,b,w=1,color=ink){
-  c.beginPath();c.strokeStyle=color;c.lineWidth=w;c.moveTo(x,y);c.lineTo(a,b);c.stroke();
-}
-function ring(x,y,r,w,color){
-  c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.lineWidth=w;c.strokeStyle=color;c.stroke();
-}
-function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
-function txt(str,x,y,size,color=ink,opt={}){
-  c.font=(opt.weight||700)+' '+size+'px '+(opt.font||'Georgia, SimSun, "Songti SC", serif');
-  c.textAlign=opt.align||'left';c.textBaseline='middle';
-  c.fillStyle=color;c.fillText(str,x,y,opt.width||1440);
-}
-const mid={align:'center'}, mono={font:'Consolas, monospace'};
-function rnd(s) {
-  return ()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};
-}
-// A logarithmic shell with hand-plotted septa and growth lines.
-function ammonite(x,y) {
-  const random=rnd(5480);
-  c.save();c.translate(x,y);c.scale(1.11,1.11);
-  const PI=Math.PI, rate=.179;
-  const outer=theta=>195*Math.exp(rate*theta);
-  const overlap=Math.exp(-2*PI*rate);
-  function pt(theta,u){
-    const radius=outer(theta)*(overlap+(1-overlap)*u);
-    const a=theta-.27+.16*Math.sin(u*PI*1.4)-.022*Math.sin(u*PI*4);
-    return [Math.cos(a)*radius,Math.sin(a)*radius];
-  }
-  c.setLineDash([3,8]);ring(0,0,194,1.7,'#748776');c.setLineDash([]);
-  line(-211,0,213,0,1,'#92a28e');line(0,-206,0,207,1,'#92a28e');
-  for(let i=0;i<120;i++){
-    const a=i*PI/60, r=i%10===0?207:200;
-    line(Math.cos(a)*196,Math.sin(a)*196,Math.cos(a)*r,Math.sin(a)*r,i%10===0?2:1,ink);
-  }
-  c.translate(-22,26);c.rotate(.72);
-  const lo=-PI*7.5;
-  c.beginPath();
-  for(let a=lo;a<=0;a+=.008)c.lineTo(...pt(a,1));
-  for(let u=1;u>=0;u-=.01)c.lineTo(...pt(0,u));
-  c.fillStyle='#f2e3bf';c.fill();
-  for(let i=0;i<=170;i++){
-    const u=i/170;
-    c.beginPath();
-    for(let j=0;j<=630;j++){
-      const a=lo*(1-j/630);
-      c.lineTo(...pt(a,u+.0025*(random()-.5)));
-    }
-    c.lineWidth=i%15===0?1.15:.55;
-    c.strokeStyle=ink;c.globalAlpha=.10+.53*(1-u)**3+.16*Math.sin(u*26)**2;
-    c.stroke();
-  }
-  c.globalAlpha=1;
-  for(let k=0;k<104;k++){
-    const angle=-.225*k;
-    const thickness=Math.max(.4,outer(angle)*.014);
-    for(let j=0;j<13;j++){
-      c.beginPath();
-      const d=j===0?0:j*.008;
-      const end=j===0?1:.93-j*.055;
-      for(let n=0;n<=90;n++)c.lineTo(...pt(angle-d,n*end/90));
-      c.lineWidth=j===0?thickness:thickness*.32;
-      c.strokeStyle=ink;c.stroke();
-    }
-  }
-  c.beginPath();for(let i=0;i<=2000;i++)c.lineTo(...pt(lo*(1-i/2000),1));
-  c.lineWidth=2.2;c.strokeStyle=ink;c.stroke();
-  c.restore();
-}
-const base=document.createElement('canvas');
-base.width=paper.width;base.height=paper.height;
-const specimens=new Map();
-function renderSpecimen(tag){
-  if(specimens.has(tag)){c.drawImage(specimens.get(tag),0,0);return}
-  c.drawImage(base,0,0);
-  if(tag==='TODO')ammonite(282,339);
-  else {
-    c.save();c.translate(282,339);c.scale(1.07,1.07);
-    c.setLineDash([3,8]);ring(0,0,194,1.7,'#748776');c.setLineDash([]);
-    line(-207,0,207,0,1,'#92a28e');line(0,-206,0,207,1,'#92a28e');
-    for(let i=0;i<120;i++){
-      const a=i*Math.PI/60;
-      line(196*Math.cos(a),196*Math.sin(a),201*Math.cos(a),201*Math.sin(a),1,ink);
-    }
-    if(tag==='FIXME')trilobite();
-    else ginkgo();
-    c.restore();
-  }
-  const labels={TODO:['菊石','Ammonoidea'],FIXME:['三叶虫','Trilobita'],HACK:['银杏叶','Ginkgo biloba']};
-  const [name,latin]=labels[tag];
-  txt(name,282,620,35,ink,mid);
-  txt(latin,282,672,26,ink,{...mid,weight:'italic'});
-  const layer=document.createElement('canvas');layer.width=paper.width;layer.height=paper.height;
-  layer.getContext('2d').drawImage(paper,0,0);
-  specimens.set(tag,layer);
-}
-function trilobite(){
-  c.rotate(.28);
-  const oval=(x,y,a,b,fill,w=2)=>{
-    c.beginPath();c.ellipse(x,y,a,b,0,0,2*Math.PI);c.fillStyle=fill;c.fill();
-    c.strokeStyle=ink;c.lineWidth=w;c.stroke();
-  };
-  oval(0,0,108,175,ink);
-  for(let j=18;j>=0;j--){
-    const y=-94+13.1*j, w=111*Math.sqrt(1-(y/176)**2);
-    const a=w*.34;
-    for(const s of [-1,1]){
-      c.save();c.scale(s,1);c.beginPath();
-      c.moveTo(a-4,y);c.bezierCurveTo(w*.76,y-3,w,y+7,w+7,y+33);
-      c.bezierCurveTo(w-12,y+19,w*.7,y+17,a-4,y+18);c.closePath();
-      c.fillStyle='#ecdab3';c.fill();c.lineWidth=2.7;c.strokeStyle=ink;c.stroke();
-      for(let k=1;k<=7;k++){
-        c.beginPath();c.moveTo(a,y+k*1.9);c.bezierCurveTo(w*.6,y-4+k*2,w*.9,y+3+k*1.4,w+4,y+30);
-        c.lineWidth=k*.22;c.stroke();
-      }
-      c.restore();
-    }
-    oval(0,y+6,a+3,13,cream);
-    for(let k=0;k<8;k++)line(-a+1,y+9+k,a-2,y+9+k,.8,k%2?ink:'#8d9782');
-  }
-  for(let i=0;i<12;i++)oval(0,-92-i*.9,113-i*2,82-i*3,i%2?cream:'#c7c6a0',1.5);
-  for(const s of [-1,1]){
-    oval(60*s,-89,21,28,ink);
-    for(let j=-3;j<=3;j++)for(let k=-2;k<=2;k++) {
-      if(j*j+k*k<10)box(60*s+k*5,-89+j*6,2,2,cream);
-    }
-    for(let j=0;j<12;j++)line(80*s,-122+j*3,112*s,-55+j*4,.9);
-  }
-  for(let i=0;i<9;i++)oval(0,-98,42-i*2,59-i,cream,1.2);
-  for(let i=0;i<34;i++)line(-26,-131+i*2,26,-131+i*2,i%4?.6:1.8);
-}
-function ginkgo(){
-  c.rotate(-.22);
-  for(let i=0;i<12;i++){
-    c.strokeStyle=ink;c.lineWidth=i%3===0?1.4:.6;c.beginPath();
-    c.moveTo(-32+i*.7,181);c.quadraticCurveTo(-2+i*.7,128,-3+i*.5,81);c.stroke();
-  }
-  const r=rnd(582);
-  for(const s of [-1,1]){
-    c.save();c.scale(s,1);
-    for(let i=0;i<355;i++){
-      const a=.94*i/355,theta=a*1.54+.035;
-      const radius=243-91*a**2+Math.sin(18*a)*6+Math.sin(61*a)*3+r()*5-54*Math.exp(-a*35);
-      const x=radius*Math.sin(theta),y=83-radius*Math.cos(theta);
-      c.strokeStyle=ink;c.lineWidth=i%15===0?2.4:.77;c.globalAlpha=i%15===0?1:.6;
-      c.beginPath();c.moveTo(0,84);
-      c.bezierCurveTo(x*.21,28+49*a,x*.88,y*.37+44+r()*5,x,y);c.stroke();
-      c.globalAlpha=1;line(x,y,x+.45,y+3,1.3);
-    }
-    c.restore();
-  }
-}
-
-function init(){
-  // Stock, stub and tear-off holes are drawn once, apart from the type.
-  box(0,0,1440,752,cream);
-  box(1176,0,264,752,ink);
-  const texture=c.getImageData(0,0,1440,752),r=rnd(343);
-  for(let i=0;i<texture.data.length;i+=4){
-    const noise=Math.round((r()-.5)*6);
-    for(let j=0;j<3;j++)texture.data[i+j]+=noise;
-  }
-  c.putImageData(texture,0,0);
-  for(const x of [0,1440]){
-    for(let y=17;y<752;y+=19)punch(x,y,4.2);
-  }
-  for(let y=36;y<735;y+=16)punch(1176,y,2.7);
-  punch(1176,0,22);punch(1176,752,22);
-  c.strokeStyle=ink;c.lineWidth=1.6;c.strokeRect(31,30,1114,692);
-  c.strokeStyle=sand;c.lineWidth=1.2;c.strokeRect(1205,30,203,692);
-  for(const y of [53,699])for(const x of [54,1122]) {
-    line(x-8,y,x+8,y,1.6);line(x,y-8,x,y+8,1.6);
-  }
-  c.setLineDash([4,8]);line(533,72,533,680,1.4,'#889288');c.setLineDash([]);
-  line(1230,156,1383,156,1,sand);
-  line(1230,596,1383,596,1,sand);
-  c.save();
-  c.translate(1309,373);c.rotate(-Math.PI/2);
-  txt('TODOseum',0,0,71,cream,{...mid,width:382});
-  c.restore();
-  base.getContext('2d').drawImage(paper,0,0);
-}
-function punch(x,y,r) {
-  c.save();c.globalCompositeOperation='destination-out';
-  c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.restore();
-}
-function stamp(retired) {
-  c.save();c.translate(1010,142);c.rotate(-.16);
-  c.strokeStyle=red;c.fillStyle=red;c.globalAlpha=retired?.96:.83;
-  c.lineWidth=4;c.strokeRect(-74,-38,148,76);
-  c.lineWidth=1.5;c.strokeRect(-68,-32,136,64);
-  txt(retired?'退 役':'暂 存',0,2,45,red,{...mid,font:'KaiTi, STKaiti, SimSun, serif'});
-  const r=rnd(4438);c.globalAlpha=.57;
-  for(let i=0;i<520;i++)box(cream,r()*154-77,r()*84-42,.4+r()*2,.4+r()*1.6);
-  c.restore();
-}
-// Prefer a pause in the sentence and keep words intact where space permits.
-function caption(text) {
-  if(!text)return;
-  const font='SimSun, "Songti SC", Georgia, serif';
-  const units=typeof Intl.Segmenter==='function'?
-    Array.from(new Intl.Segmenter('zh',{granularity:'grapheme'}).segment(text),s=>s.segment):Array.from(text);
-  const parts=units.slice(1).map((_,i)=>[
-    units.slice(0,i+1).join('').trimEnd(),
-    units.slice(i+1).join('').trimStart()
-  ]).filter(([a,b])=>a&&b);
-  const width=s=>c.measureText(s).width;
-  for(let size=46;size>=24;size-=2){
-    c.font='700 '+size+'px '+font;
-    if(width(text)<=502){
-      txt(text,590,259,size,ink,{font});return;
-    }
-    let best=Infinity, pair;
-    for(const [a,b] of parts){
-      const left=width(a),right=width(b);
-      if(Math.max(left,right)>502||/^[，。！？、,.!?)）”]/.test(b))continue;
-      let score=Math.abs(left-right);
-      if(/[，。！？、,.!?]$/.test(a))score-=170;
-      if(/[0-9A-Za-z]$/.test(a)&&/^[0-9A-Za-z]/.test(b))score+=520;
-      if(score<best){best=score;pair=[a,b]}
-    }
-    if(!pair)continue;
-    pair.forEach((s,i)=>txt(s,590,259+(i-.5)*size*1.4,size,ink,{font}));
-    return;
-  }
-  const split=Math.ceil(units.length/2);
-  txt(units.slice(0,split).join(''),590,239,24,ink,{font,width:502});
-  txt(units.slice(split).join(''),590,277,24,ink,{font,width:502});
-}
-
-function validDay(s) {
-  return typeof s==='string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && s>='1970-01-01' && s<=today &&
-    Number.isFinite(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
-}
-
-function paint(){
-  const tag=$('tag').value;
-  const day=$('day').value;
-  const title=$('title').value.trim();
-  const item=list[current], retired=$('retired').checked;
-  const manual=item.day!==day || item.tag!==tag || (!inMuseum&&title!==item.title);
-  const limited=inMuseum&&catalog.limited;
-  const asOf=inMuseum&&!manual&&!retired?catalog.asOf:today;
-  const valid=validDay(day);
-  const age=valid?Math.round((Date.parse(asOf)-Date.parse(day))/dayMs):null;
-  const serial=String(current+1).padStart(3,'0');
-  $('save').disabled=!valid;
-  $('undo').hidden=!item.draft;
-  $('error').textContent=valid?'':'日期要在 1970 年 1 月 1 日和今天之间。';
-  $('source').textContent=manual?'已修改':inMuseum?'来自 Git':'';
-  $('basis').textContent=retired?'退役日 '+asOf:inMuseum&&!manual?'扫描日 '+asOf:'';
-  renderSpecimen(tag);
-  txt('// '+tag,590,title?139:244,title?49:76,ink,{...mono,width:title?290:500});
-  stamp(retired);
-  caption(title);
-  line(590,356,1084,356,1.2,ink);
-  txt(retired?'从上次修改到退役':'距上次修改',590,413,29,ink,{weight:500});
-  const digits=valid?Number(age).toLocaleString('en-US'):age;
-  txt(digits,583,518,144,red,{width:406,font:'"Times New Roman", serif'});
-  const width=Math.min(406,c.measureText(digits).width);
-  txt('天',600+width,548,47,red);
-  line(590,618,1084,618,1.2,ink);
-  const short=s=>s.replaceAll('-','.');
-  txt(valid?short(day):'—',590,662,29,ink,mono);
-  line(799,661,874,661,2,ink);
-  txt(short(asOf),1084,662,29,ink,{...mono,align:'right'});
-  txt('Nº '+serial,1307,96,38,cream,{...mid,width:161,font:'"Times New Roman", serif'});
-  const mark=limited?'历史不全':manual?'手填':inMuseum?'馆藏':'样票';
-  txt(mark,1307,659,32,cream,{...mid,width:157});
-  paper.setAttribute('aria-label',[mark,tag,title,retired?'已退役':'暂存',day+' 至 '+asOf,valid?age+' 天':'日期无效'].filter(Boolean).join('，'));
-}
-function choose(n){
-  current=n;
-  const item=list[n],data=item.draft||item;
-  $('tag').value=data.tag;
-  $('day').value=data.day;
-  $('title').value=data.title??'';
-  $('retired').checked=Boolean(data.retired);
-  $('collection').value=String(n);
-  $('counter').textContent=String(n+1).padStart(2,'0')+' / '+String(list.length).padStart(2,'0');
-  paint();
-}
-function showShelf(real){
-  inMuseum=Boolean(real && catalog?.items.length);
-  list=inMuseum?catalog.items:examples;
-  $('heading').textContent=inMuseum?'仓库里的注释':'示例票根';
-  $('examples').hidden=!catalog?.items.length;
-  $('examples').textContent=inMuseum?'看示例':'回到报告';
-  $('collection').replaceChildren(...list.map(({tag,day},i)=>
-    new Option(String(i+1).padStart(3,'0')+'　'+tag+'　'+day,String(i))));
-  $('prev').disabled=$('next').disabled=list.length===1;
-  $('stats').hidden=!catalog || catalog.version===1 || (!inMuseum&&catalog.items.length>0);
-  $('notice').textContent=catalog&&!catalog.items.length?'这次没找到符合条件的注释。下面是样票。':'';
-  if(catalog?.limited && (inMuseum||!catalog.items.length)){
-    $('notice').textContent+='部分历史记录或文件不可用，结果可能不全。';
-  }
-  choose(0);
-}
-$('next').onclick=()=>choose((current+1)%list.length);
-$('prev').onclick=()=>choose((current+list.length-1)%list.length);
-$('examples').onclick=()=>showShelf(!inMuseum);
-$('collection').onchange=e=>choose(Number(e.target.value));
-$('undo').onclick=()=>{delete list[current].draft;choose(current)};
-for(const key of ['tag','day','title','retired'])$(key).oninput=()=>{
-  list[current].draft={tag:$('tag').value,day:$('day').value,title:$('title').value,retired:$('retired').checked};
-  paint();
-};
-document.addEventListener('keydown',e=>{
-  if(e.altKey||e.ctrlKey||e.metaKey||e.isComposing||document.querySelector('dialog[open]'))return;
-  if(e.target.closest('input,textarea,select,[contenteditable]'))return;
-  if(e.key==='ArrowLeft')$('prev').click();
-  if(e.key==='ArrowRight')$('next').click();
-});
-$('zoom').onclick=()=>{
-  $('large').src=paper.toDataURL('image/png');
-  $('large').alt=paper.getAttribute('aria-label');
-  $('viewer').showModal();
-  const scroll=$('viewer').querySelector('.scroll');
-  scroll.scrollLeft=Math.max(0,scroll.scrollWidth*.57-scroll.clientWidth/2);
-};
-$('ticket').onclick=()=>$('zoom').click();
-$('dismiss').onclick=()=>$('viewer').close();
-$('viewer').onclose=()=>$('large').removeAttribute('src');
-function load(raw){
-  const tags=['TODO','FIXME','HACK'];
-  const count=n=>Number.isSafeInteger(n)&&n>=0;
-  const check=ok=>{if(!ok)throw Error('报告格式不对')};
-  check([1,2].includes(raw.version)&&Array.isArray(raw.items));
-  const v2=raw.version===2, asOf=v2?raw.asOf:today;
-  check(validDay(asOf) && raw.items.length<=(v2?100:3));
-  if(!v2)check(raw.items.length>0);
-  const items=raw.items.map(x=>{
-    check(validDay(x.day)&&x.day<=asOf&&tags.includes(x.tag));
-    return {tag:x.tag,day:x.day};
-  });
-  const limited=Boolean(raw.shallow||raw.skipped||raw.invalidDates);
-  if(v2){
-    check(count(raw.total)&&items.length===Math.min(raw.total,100));
-    const years=Object.entries(raw.years);
-    check(years.every(([y,n])=>/^\d{4}$/.test(y)&&y>='1970'&&y<=asOf.slice(0,4)&&count(n)&&n>0));
-    check(tags.every(t=>count(raw.tags[t]))&&tags.reduce((s,t)=>s+raw.tags[t],0)===raw.total);
-    check(years.reduce((s,[,n])=>s+n,0)===raw.total);
-    $('summary').textContent='按年份查看 '+raw.total+' 条注释';
-    $('composition').textContent=tags.map(t=>t+' × '+raw.tags[t]).join('　/　')+'　　扫描于 '+asOf;
-    const peak=Math.max(1,...years.map(([,n])=>n));
-    $('years').replaceChildren(...years.map(([y,n])=>{
-      const line=document.createElement('div');
-      line.className='statsrow';
-      const bar=document.createElement('i');bar.style.setProperty('--fill',100*n/peak+'%');
-      line.append(y,bar,String(n));return line;
-    }));
-  }
-  catalog={items,limited,asOf,version:raw.version};
-  showShelf(true);
-}
-$('guide').onclick=()=>$('instructions').showModal();
-$('close').onclick=()=>$('instructions').close();
-$('import').onclick=()=>$('file').click();
-async function importReport(f) {
-  if(!f)return;
-  try{
-    if(f.size>65536)throw Error();
-    load(JSON.parse((await f.text()).replace(/^\uFEFF/,'')));
-  }catch{$('error').textContent='打不开这份报告。请选择 scan.cjs 生成的 collection.json。'}
-}
-$('file').onchange=e=>{const file=e.target.files[0];e.target.value='';importReport(file)};
-document.addEventListener('dragover',e=>{e.preventDefault();document.body.classList.add('drag')});
-document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drag')});
-document.addEventListener('drop',e=>{
-  e.preventDefault();document.body.classList.remove('drag');importReport(e.dataTransfer.files[0]);
-});
-$('save').onclick=()=>{
-  const name='todoseum-'+String(current+1).padStart(3,'0')+'-'+$('tag').value+($('retired').checked?'-retired':'')+'.png';
-  paper.toBlob(blob=>{
-    if(!blob){$('error').textContent='无法生成 PNG，请尝试其他浏览器。';return}
-    const a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);a.download=name;a.click();
-    setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-  });
-};
-init();
-try{
-  const snapshot=JSON.parse($('snapshot').textContent);
-  if(snapshot)load(snapshot);else showShelf(false);
-}catch{
-  showShelf(false);$('error').textContent='没能读出网页里的报告。下面是样票。';
-}
-</script>
+<script src="web/museum.js"></script>
+<script src="web/illustrations.js"></script>
+<script src="web/strings.js"></script>
+<script src="web/print.js"></script>
+<script src="web/app.js"></script>
 </body>
 </html>

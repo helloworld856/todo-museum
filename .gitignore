@@ -1,7 +1,10 @@
 # Local exhibits and generated reports
 /museum/
+/museum-*/
+/dist/
 /collection.json
 /todoseum-*.png
+/todoseum-*.tgz
 *.zip
 node_modules/
 .DS_Store

@@ -104,3 +104,19 @@ test('a shallow local clone marks the visible history as partial', t=>{
   assert.equal(report.items.length,1);
   assert.equal(report.items[0].day,'2020-02-01');
 });
+
+test('one-command CLI works from another repository and never overwrites a gallery',t=>{
+  const {dir,git,put}=fixture(t);
+  put('private.ts','// TODO: never-export\n');
+  git(['add','.']);git(['commit','-qm','first']);
+  const cli=path.resolve(__dirname,'..',require('../package.json').bin.todoseum);
+  const run=(...args)=>execFileSync(process.execPath,[cli,'--no-open',...args],{cwd:dir,encoding:'utf8',stdio:'pipe'});
+  assert.match(run('--locate'),/private\.ts:1/);
+  assert.doesNotMatch(run(),/private\.ts|never-export/);
+  for(const folder of ['museum','museum-2']) {
+    const html=fs.readFileSync(path.join(dir,folder,'index.html'),'utf8');
+    assert.doesNotMatch(html,/private\.ts|never-export|src="web\//);
+    assert.match(html,/"oneYear": 1/);
+  }
+  assert.throws(()=>run('--out','museum'));
+});

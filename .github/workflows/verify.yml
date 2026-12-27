@@ -19,6 +19,8 @@ jobs:
           node-version: "24"
           package-manager-cache: false
       - run: npm test
+      - name: Build standalone demo
+        run: npm run build
       - name: Verify the composite action
         uses: ./
       - name: Attach the gallery on manual runs

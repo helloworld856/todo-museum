@@ -1,19 +1,14 @@
 'use strict';
 const fs=require('node:fs');
 const path=require('node:path');
+const {inventory}=require('./web/museum.js');
 
 // "found" is already sorted by committed date. Never spread a source record
 // into public data: Git paths and line numbers belong in the terminal only.
 function makeCatalog(found,{today,shallow,skipped,invalidDates}){
-  const tags={TODO:0,FIXME:0,HACK:0}, years={};
-  for(const {tag,day} of found) {
-    tags[tag]++;
-    const year=day.slice(0,4);
-    years[year]=(years[year]||0)+1;
-  }
   return {
     version:2, asOf:today, shallow, skipped, invalidDates,
-    total:found.length, tags, years,
+    ...inventory(found,today),
     items:found.slice(0,100).map(({tag,day})=>({tag,day}))
   };
 }
@@ -63,14 +58,25 @@ function markdown(report) {
     '打开同目录的 `index.html` 可以看票根。原始统计见 [collection.json](./collection.json)。','');
   return rows.join('\n');
 }
-function writeExhibition(dest,report) {
-  const template=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+// Bundle only our local source assets, before injecting the data snapshot.
+function renderPage(report=null) {
+  const read=file=>fs.readFileSync(path.join(__dirname,file),'utf8');
+  const template=read('index.html')
+    .replace(/<link rel="stylesheet" href="(web\/[\w-]+\.css)">/g,(_,file)=>'<style>\n'+read(file)+'\n</style>')
+    .replace(/<script src="(web\/[\w-]+\.js)"><\/script>/g,(_,file)=>'<script>\n'+read(file)+'\n</script>');
   const placeholder='<script type="application/json" id="snapshot">null</script>';
   if(!template.includes(placeholder))throw Error('找不到网页中的数据占位符，请检查 index.html。');
   const json=JSON.stringify(report,null,2);
-  const html=template.replace(placeholder,()=>placeholder.replace('null',()=>json.replaceAll('<','\\u003c')));
-  const files={'index.html':html,'collection.json':json+'\n','badge.svg':badge(report),'report.md':markdown(report)};
+  return template.replace(placeholder,()=>placeholder.replace('null',()=>json.replaceAll('<','\\u003c')));
+}
+function writeExhibition(dest,report) {
+  const files={'index.html':renderPage(report),'collection.json':JSON.stringify(report,null,2)+'\n',
+    'badge.svg':badge(report),'report.md':markdown(report)};
   fs.mkdirSync(dest);
   for(const [file,data] of Object.entries(files))fs.writeFileSync(path.join(dest,file),data,{flag:'wx'});
 }
-module.exports={makeCatalog,writeExhibition};
+if(require.main===module){
+  fs.mkdirSync('dist',{recursive:true});
+  fs.writeFileSync('dist/index.html',renderPage());
+}
+module.exports={makeCatalog,writeExhibition,renderPage};

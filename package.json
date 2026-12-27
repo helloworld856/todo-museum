@@ -1,12 +1,15 @@
 {
-  "name": "todo-museum",
-  "version": "0.1.0",
+  "name": "todoseum",
+  "version": "0.2.0",
   "description": "Turn the oldest surviving TODO, FIXME and HACK comments in a Git repository into museum tickets.",
   "private": true,
   "type": "commonjs",
+  "bin": { "todoseum": "./cli.cjs" },
+  "files": ["cli.cjs", "scan.cjs", "exhibit.cjs", "index.html", "web"],
   "engines": { "node": ">=20" },
   "scripts": {
-    "test": "node --test test/scan.test.cjs",
-    "museum": "node scan.cjs"
+    "test": "node --test test/scan.test.cjs test/museum.test.cjs",
+    "build": "node exhibit.cjs",
+    "museum": "node cli.cjs"
   }
 }
