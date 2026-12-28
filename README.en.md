@@ -1,6 +1,6 @@
 # TODOseum
 
-[中文说明](./README.md)
+[Try the museum](https://helloworld856.github.io/todo-museum/) · [中文说明](./README.md)
 
 ```js
 // TODO Remove this when we drop support for IE.
@@ -12,7 +12,7 @@ TODOseum looks for the oldest surviving TODO, FIXME and HACK comments in a Git r
 
 ## Try it
 
-Open [index.html](./index.html) with the `web/` folder next to it. Choose **EN** in the header. Use the arrow keys to browse the samples or select **Custom** below the ticket to start with a blank one. Try a caption that promises to remove something “next week”.
+[Open the museum](https://helloworld856.github.io/todo-museum/) and choose **EN** in the header. Use the arrow keys to browse the samples or select **Custom** below the ticket to start with a blank one. Try a caption that promises to remove something “next week”. For offline use, open the source `index.html` with the `web/` folder next to it.
 
 - **Tickets** offers eight illustrated specimens and seven age levels. Add a retirement stamp, a signature and a farewell, then save a 1440 × 752 PNG.
 - **Field report** shows counts by marker, year and age. Save a 1080 × 1350 poster or, after a complete scan with no matches, a certificate.
@@ -22,7 +22,13 @@ Captions, signatures and farewells appear on exported tickets. They stay in memo
 
 ## Scan a repository
 
-You’ll need Git and Node.js 20 or later. From the TODOseum folder, run this command with the path to your local repository.
+With Git, Node.js 20 or later and npm installed, run the GitHub release from the repository you want to scan.
+
+```sh
+npx github:helloworld856/todo-museum#v0.2.0
+```
+
+If you have the source, run the CLI directly from the TODOseum folder. It has no runtime dependencies.
 
 ```sh
 node cli.cjs /path/to/your/repo
@@ -53,6 +59,37 @@ We count UTC calendar days from the committer date reported by `git blame`. If s
 Scanned tickets keep the original scan date when you change a caption or a specimen. Changing the marker or date, or adding a retirement stamp, switches the end date to the day you opened the page. Levels begin at 0, 30 and 180 days and at the first, third, fifth and tenth calendar anniversaries.
 
 The scanner reads HEAD and looks for uppercase markers on their own comment lines. The report groups surviving comments by the year they were last touched. An asterisk on the badge means the scanner had only part of the history or skipped records.
+
+## GitHub Action
+
+Save this workflow as `.github/workflows/museum.yml`. A full checkout lets the scanner follow the entire history. Run it manually from the Actions tab and download the gallery artifact.
+
+```yaml
+name: Build my museum
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  museum:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - uses: helloworld856/todo-museum@v0.2.0
+        with:
+          path: "."
+          output: "museum"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: todo-museum
+          path: museum/
+```
 
 ## Offline demo and GitHub Pages
 

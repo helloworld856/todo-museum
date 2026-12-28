@@ -2,7 +2,14 @@
   "name": "todoseum",
   "version": "0.2.0",
   "description": "Turn the oldest surviving TODO, FIXME and HACK comments in a Git repository into museum tickets.",
-  "private": true,
+  "homepage": "https://helloworld856.github.io/todo-museum/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/helloworld856/todo-museum.git"
+  },
+  "bugs": { "url": "https://github.com/helloworld856/todo-museum/issues" },
+  "keywords": ["git", "git-blame", "todo", "fixme", "museum", "github-actions"],
+  "publishConfig": { "registry": "https://registry.npmjs.org/", "access": "public" },
   "type": "commonjs",
   "bin": { "todoseum": "./cli.cjs" },
   "files": ["cli.cjs", "scan.cjs", "exhibit.cjs", "index.html", "web"],

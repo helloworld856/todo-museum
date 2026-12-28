@@ -1,18 +1,18 @@
 # TODOseum
 
-[English](README.en.md)
+[在线体验](https://helloworld856.github.io/todo-museum/) · [English](README.en.md)
 
 ```js
 // TODO 等不用兼容 IE 了，删掉这段。
 ```
 
-TODOseum 用 `git blame` 找出仓库里最久没改的 TODO、FIXME 和 HACK，给每条注释印张票。
+那句「下周删掉」，已经过了多少个下周？TODOseum 用 `git blame` 找出仓库里最久没改的 TODO、FIXME 和 HACK，给每条注释印张票。
 
 ![一张 TODO 样票，左边是菊石，右边是那句关于 IE 的注释和它的年龄](./ticket.png)
 
 ## 先印一张票
 
-直接打开源码里的 [index.html](./index.html)，保留同目录的 `web/` 文件夹。右上角可切换中英文。用方向键翻三张样票，或在票根下方选择「手填票根」，填上日期和注释。试试写一句「下周删掉」。
+[打开票根工坊](https://helloworld856.github.io/todo-museum/)，用方向键翻三张样票，或在票根下方选择「手填票根」，填上日期和注释。右上角可切换中英文。离线使用时，打开源码里的 `index.html` 并保留同目录的 `web/` 文件夹。
 
 - **票根工坊**有八种标本。标记默认对应菊石、三叶虫和银杏叶，也可以点图鉴换一幅。盖上退役章后，可以写署名和退役感言，保存 1440 × 752 的 PNG。
 - **考古报告**展示标记分布、最后修改年份、满一年和满五年的数量。可以保存 1080 × 1350 的海报。完整扫描没有匹配项时会生成一张考古证书。
@@ -20,7 +20,13 @@ TODOseum 用 `git blame` 找出仓库里最久没改的 TODO、FIXME 和 HACK，
 
 ## 扫自己的仓库
 
-需要 Git 和 Node.js 20 或更高版本，无需安装依赖。在 TODOseum 目录运行下面的命令。
+在装有 Git、Node.js 20 或更高版本和 npm 的电脑上，进入想扫描的仓库，直接运行 GitHub 上的发行版。
+
+```sh
+npx github:helloworld856/todo-museum#v0.2.0
+```
+
+如果已经下载源码，在 TODOseum 目录用 Node.js 运行即可，无需安装依赖。
 
 ```sh
 node cli.cjs /path/to/your/repo
@@ -75,7 +81,7 @@ node scan.cjs /path/to/your/repo collection.json
 
 本项目的[工作流](./.github/workflows/verify.yml)会跑测试。手动触发时，还会把生成的展厅打包供下载。
 
-在别的仓库里，把下面的内容保存为 `.github/workflows/museum.yml`，将 `OWNER/todo-museum@REF` 换成实际仓库名和提交 SHA。保留 `fetch-depth: 0` 才能读到完整历史。
+在别的仓库里，把下面的内容保存为 `.github/workflows/museum.yml`。保留 `fetch-depth: 0` 才能读到完整历史。也可将版本标签替换为对应的完整提交 SHA。
 
 ```yaml
 name: Build my museum
@@ -94,7 +100,7 @@ jobs:
         with:
           node-version: "24"
           package-manager-cache: false
-      - uses: OWNER/todo-museum@REF
+      - uses: helloworld856/todo-museum@v0.2.0
         with:
           path: "."
           output: "museum"

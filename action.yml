@@ -1,5 +1,8 @@
 name: TODOseum
-description: Generate a standalone gallery and a README badge from Git comment history.
+description: Turn a repository’s oldest TODO, FIXME and HACK comments into museum tickets, an offline gallery and a README badge.
+branding:
+  icon: archive
+  color: green
 inputs:
   path:
     description: Checked-out Git working tree to inspect
