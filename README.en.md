@@ -1,6 +1,6 @@
 # TODOseum
 
-[Try the museum](https://helloworld856.github.io/todo-museum/) · [中文说明](./README.md)
+[Try the museum](https://helloworld856.github.io/todo-museum/) · [npm](https://www.npmjs.com/package/todoseum) · [中文说明](./README.md)
 
 ```js
 // TODO Remove this when we drop support for IE.
@@ -22,7 +22,13 @@ Captions, signatures and farewells appear on exported tickets. They stay in memo
 
 ## Scan a repository
 
-With Git, Node.js 20 or later and npm 12, run the [GitHub release](https://github.com/helloworld856/todo-museum/releases/tag/v0.2.0) from the repository you want to scan. This command allows the direct Git reference for this invocation only. It requires no npm login.
+With Git and Node.js 20 or later installed, run this command in the repository you want to scan. No npm login is required.
+
+```sh
+npx todoseum
+```
+
+You can also run the [GitHub release](https://github.com/helloworld856/todo-museum/releases/tag/v0.2.0) directly. With npm 12, the following command allows the direct Git reference for this invocation only.
 
 ```sh
 npx --allow-git=root --ignore-scripts github:helloworld856/todo-museum#v0.2.0

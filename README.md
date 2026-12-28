@@ -1,6 +1,6 @@
 # TODOseum
 
-[在线体验](https://helloworld856.github.io/todo-museum/) · [English](README.en.md)
+[在线体验](https://helloworld856.github.io/todo-museum/) · [npm](https://www.npmjs.com/package/todoseum) · [English](README.en.md)
 
 ```js
 // TODO 等不用兼容 IE 了，删掉这段。
@@ -20,7 +20,13 @@
 
 ## 扫自己的仓库
 
-需要 Git 和 Node.js 20 或更高版本。在要扫描的仓库里运行 [GitHub 发行版](https://github.com/helloworld856/todo-museum/releases/tag/v0.2.0)，无需登录 npm。使用 npm 12 时，用下面的命令只允许本次直接指定的 Git 依赖。
+需要 Git 和 Node.js 20 或更高版本。在要扫描的仓库里运行以下命令，无需登录 npm。
+
+```sh
+npx todoseum
+```
+
+也可以直接运行 [GitHub 发行版](https://github.com/helloworld856/todo-museum/releases/tag/v0.2.0)。使用 npm 12 时，用下面的命令只允许本次直接指定的 Git 依赖。
 
 ```sh
 npx --allow-git=root --ignore-scripts github:helloworld856/todo-museum#v0.2.0
