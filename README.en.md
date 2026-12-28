@@ -22,13 +22,13 @@ Captions, signatures and farewells appear on exported tickets. They stay in memo
 
 ## Scan a repository
 
-With Git, Node.js 20 or later and npm installed, run the GitHub release from the repository you want to scan.
+With Git, Node.js 20 or later and npm 12, run the [GitHub release](https://github.com/helloworld856/todo-museum/releases/tag/v0.2.0) from the repository you want to scan. This command allows the direct Git reference for this invocation only. It requires no npm login.
 
 ```sh
-npx github:helloworld856/todo-museum#v0.2.0
+npx --allow-git=root --ignore-scripts github:helloworld856/todo-museum#v0.2.0
 ```
 
-If you have the source, run the CLI directly from the TODOseum folder. It has no runtime dependencies.
+With npm 10 or 11, omit `--allow-git=root`. You can also skip npm and run the CLI directly from the TODOseum source folder. It has no runtime dependencies.
 
 ```sh
 node cli.cjs /path/to/your/repo

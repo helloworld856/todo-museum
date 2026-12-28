@@ -20,13 +20,13 @@
 
 ## 扫自己的仓库
 
-在装有 Git、Node.js 20 或更高版本和 npm 的电脑上，进入想扫描的仓库，直接运行 GitHub 上的发行版。
+需要 Git 和 Node.js 20 或更高版本。在要扫描的仓库里运行 [GitHub 发行版](https://github.com/helloworld856/todo-museum/releases/tag/v0.2.0)，无需登录 npm。使用 npm 12 时，用下面的命令只允许本次直接指定的 Git 依赖。
 
 ```sh
-npx github:helloworld856/todo-museum#v0.2.0
+npx --allow-git=root --ignore-scripts github:helloworld856/todo-museum#v0.2.0
 ```
 
-如果已经下载源码，在 TODOseum 目录用 Node.js 运行即可，无需安装依赖。
+使用 npm 10 或 11 时，去掉 `--allow-git=root`。想跳过 npm，也可以下载源码，在 TODOseum 目录用 Node.js 运行，无需安装依赖。
 
 ```sh
 node cli.cjs /path/to/your/repo
