@@ -90,12 +90,12 @@
     translate();
   };
 
-  function makePlate(id) {
+  function makePlate(id, size=240) {
     const canvas=element('canvas');
-    canvas.width=canvas.height=240;
+    canvas.width=canvas.height=size;
     const context=canvas.getContext('2d');
     context.imageSmoothingQuality='high';
-    context.drawImage(Plates.plate(id),0,0,240,240);
+    context.drawImage(Plates.plate(id),0,0,size,size);
     return canvas;
   }
   function renderPlates() {
@@ -120,34 +120,34 @@
     }));
   }
 
-  const originalTitle=()=>items===examples?t.examplesText[current]:'';
+  const sourceKey=list=>list===examples?'examples':list===custom?'blank':'originals';
+  const originalTitle=(list,index)=>list===examples?t.examplesText[index]:'';
   const active=()=>drafts.get(items[current])||{};
+  function ticketAt(list,index) {
+    const item=list[index];
+    return Museum.ticket(item,drafts.get(item)||{},{
+      number:index+1, source:sourceKey(list), caption:originalTitle(list,index),
+      now:today, asOf:catalog?.asOf, limited:list===catalog?.items && catalog.limited
+    });
+  }
   function update(change) {
     drafts.set(items[current],{...active(),...change});
     paint();
   }
   function paint() {
-    const item=items[current], draft=active(), demo=items===examples;
-    const tag=draft.tag??item.tag, day=draft.day??item.day;
-    const title=(draft.title??originalTitle()).trim();
-    const manual=items===custom || day!==item.day || tag!==item.tag || (demo && title!==originalTitle());
-    const retired=Boolean(draft.retired);
-    const plate=draft.plate??Museum.tags.indexOf(tag);
-    const end=demo || retired || manual ? today : catalog.asOf;
-    const mark=items===catalog?.items && catalog.limited?t.limited:manual?t.manual:demo?t.sample:t.record;
-    const valid=Museum.validDay(day,end);
+    const item=items[current], draft=active(), ticket=ticketAt(items,current);
+    const valid=ticket.age!==null;
     $('length').textContent=$('title').value.length+' / 64';
     $('save').disabled=!valid;
     $('error').textContent=valid?'':t.badDate;
     $('undo').disabled=!drafts.has(item);
     $('auto').disabled=draft.plate==null;
     $('auto').textContent=draft.plate==null?t.matched:t.auto;
-    $('farewell').hidden=!retired;
+    $('farewell').hidden=!ticket.retired;
     for(const [id,button] of Array.from($('plates').children).entries()){
-      button.setAttribute('aria-pressed',String(plate===id));
+      button.setAttribute('aria-pressed',String(ticket.plate===id));
     }
-    $('legend').textContent=Printer.ticket($('ticket'),$('imprint'),{tag,day,title,plate,end,mark,retired,number:current+1,
-      signature:draft.signature?.trim(),tribute:draft.tribute?.trim()},t);
+    $('legend').textContent=Printer.ticket($('ticket'),$('imprint'),ticket,t);
     $('zoom').setAttribute('aria-label',t.zoom+' · '+$('ticket').getAttribute('aria-label'));
   }
   function animate(name) {
@@ -161,7 +161,7 @@
     const item=items[index],draft=active();
     for(const radio of all('input[name="tag"]'))radio.checked=radio.value===(draft.tag??item.tag);
     $('day').value=draft.day??item.day;
-    $('title').value=draft.title??originalTitle();
+    $('title').value=draft.title??originalTitle(items,index);
     $('retired').checked=Boolean(draft.retired);
     $('signature').value=draft.signature??'';
     $('tribute').value=draft.tribute??'';
@@ -175,7 +175,7 @@
     items=list;
     const sources=catalog?.total?['originals','examples','blank']:['examples','blank'];
     $('source').replaceChildren(...sources.map(key=>new Option(t[key],key)));
-    $('source').value=items===examples?'examples':items===custom?'blank':'originals';
+    $('source').value=sourceKey(items);
     $('collection').replaceChildren(...list.map(({tag,day},i)=>
       new Option(String(i+1).padStart(3,'0')+'　'+tag+'　'+day,i)));
     $('prev').disabled=$('next').disabled=$('collection').disabled=items.length===1;
@@ -188,6 +188,22 @@
     shelf(({examples,blank:custom,originals:catalog?.items})[e.target.value]);
     renderView();
   };
+  const openBook=createBook({makePlate,download,edit:(list,index)=>{
+    if(items===list)choose(index,true);
+    else shelf(list,index);
+    if(view!=='tickets')go('tickets');
+    else $('zoom').focus({preventScroll:true});
+  }});
+  function browse(list) {
+    const scanned=list===catalog?.items;
+    openBook({
+      source:list, tickets:list.map((_,i)=>ticketAt(list,i)), current:list===items?current+1:null,
+      scope:scanned?scope():t[sourceKey(list)], truncated:scanned && catalog.total>list.length,
+      date:today, t
+    });
+  }
+  $('browse').onclick=()=>browse(items);
+  $('browse-report').onclick=()=>browse((catalog??sample).items);
   $('undo').onclick=()=>{drafts.delete(items[current]);choose(current);};
   $('auto').onclick=()=>update({plate:null});
   for(const input of all('input[name="tag"]'))input.onchange=()=>update({tag:input.value});
@@ -230,6 +246,7 @@
     }));
     $('notes').textContent=[total?t.reportNote:t.clearNote,!milestones?t.missing:'',total>100?t.truncated:''].filter(Boolean).join(' ');
     $('to-tickets').textContent=catalog?.total?t.seeTickets:t.make;
+    $('browse-report').hidden=!total;
     $('poster-button').textContent=clean?t.certificate:t.poster;
     Printer.poster($('poster'),data,scope(),t);
   }
@@ -257,15 +274,19 @@
 
   function show(canvas) {
     const viewer=$('viewer'), image=$('large');
+    image.onload=()=>{
+      const scroll=viewer.querySelector('.scroll');
+      scroll.scrollTop=0;
+      scroll.scrollLeft=Math.max(0,scroll.scrollWidth*.57-scroll.clientWidth/2);
+    };
     image.src=canvas.toDataURL('image/png');
     image.alt=canvas.getAttribute('aria-label');
     image.classList.toggle('portrait',canvas===$('poster'));
     viewer.showModal();
-    const scroll=viewer.querySelector('.scroll');
-    scroll.scrollLeft=Math.max(0,scroll.scrollWidth*.57-scroll.clientWidth/2);
   }
-  $('zoom').onclick=$('expand-ticket').onclick=()=>show($('ticket'));
+  $('zoom').onclick=()=>show($('ticket'));
   $('zoom-poster').onclick=()=>show($('poster'));
+  $('zoom-sheet').onclick=()=>show($('sheet'));
   $('viewer').onclose=()=>$('large').removeAttribute('src');
   $('dismiss').onclick=()=>$('viewer').close();
   $('guide').onclick=()=>$('instructions').showModal();
@@ -309,6 +330,7 @@
       if(file.size>65536)throw Error();
       catalog=Museum.readCatalog(JSON.parse((await file.text()).replace(/^\uFEFF/,'')),today);
     } catch {toast(t.badFile);return;}
+    for(const dialog of all('dialog[open]').reverse())dialog.close();
     shelf(catalog.total?catalog.items:examples);
     go('report');
   }

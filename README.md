@@ -18,6 +18,16 @@
 - **考古报告**展示标记分布、最后修改年份、满一年和满五年的数量。可以保存 1080 × 1350 的海报。完整扫描没有匹配项时会生成一张考古证书。
 - **成就馆**有六枚勋章。扫描相关的勋章由导入的报告决定，盖章和图鉴探索进度只保留到刷新前。
 
+## 挑几张印成纪念联票
+
+在票根下方或考古报告里打开 **馆藏目录**。想先试试效果，可以直接用三张样票。
+
+1. 按标记筛选，按修改日期排序，或搜索编号、日期和票面文字。输入 `#037` 就能找到第 37 张。筛选和排序不会改变原编号。
+2. 点一行继续编辑票根。用右侧的「＋」按顺序选 1 至 3 张，也可以直接选中筛选结果的前几张。点底部的编号即可移除。
+3. 点「预览联票」，放大核对后保存 PNG。图片宽 1600 像素，保留每张票的标本、注释和印章。合计天数是所选票面天数之和。
+
+目录按当前票面筛选。样票、手填票和导入的馆藏各自保留选择，刷新后清空。新导入的报告从空选择开始。若报告超过 100 条，目录只能搜索其中最老的 100 张票。
+
 ## 扫自己的仓库
 
 需要 Git 和 Node.js 20 或更高版本。在要扫描的仓库里运行以下命令，无需登录 npm。
@@ -26,10 +36,10 @@
 npx todoseum
 ```
 
-也可以直接运行 [GitHub 发行版](https://github.com/helloworld856/todo-museum/releases/tag/v0.2.0)。使用 npm 12 时，用下面的命令只允许本次直接指定的 Git 依赖。
+也可以直接运行 [GitHub 发行版](https://github.com/helloworld856/todo-museum/releases/tag/v0.3.0)。使用 npm 12 时，用下面的命令只允许本次直接指定的 Git 依赖。
 
 ```sh
-npx --allow-git=root --ignore-scripts github:helloworld856/todo-museum#v0.2.0
+npx --allow-git=root --ignore-scripts github:helloworld856/todo-museum#v0.3.0
 ```
 
 使用 npm 10 或 11 时，去掉 `--allow-git=root`。想跳过 npm，也可以下载源码，在 TODOseum 目录用 Node.js 运行，无需安装依赖。
@@ -106,7 +116,7 @@ jobs:
         with:
           node-version: "24"
           package-manager-cache: false
-      - uses: helloworld856/todo-museum@v0.2.0
+      - uses: helloworld856/todo-museum@v0.3.0
         with:
           path: "."
           output: "museum"

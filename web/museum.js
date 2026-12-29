@@ -87,6 +87,41 @@ const Museum = (() => {
     ];
   }
 
-  return {tags, today, validDay, days, rank, inventory, readCatalog, achievements};
+  // Derive a ticket without changing the scan record. Captions and specimen
+  // choices alone never shift the end date of a scanned ticket.
+  function ticket(item, draft, {number, source, caption, asOf, now, limited}) {
+    const tag = draft.tag ?? item.tag;
+    const day = draft.day ?? item.day;
+    const title = (draft.title ?? caption).trim();
+    const retired = Boolean(draft.retired);
+    const demo = source === 'examples';
+    const manual = source === 'blank' || day !== item.day || tag !== item.tag || (demo && title !== caption);
+    const end = manual || demo || retired ? now : asOf;
+    const mark = limited ? 'limited' : manual ? 'manual' : demo ? 'sample' : 'record';
+    return {
+      number, tag, day, title, retired, end, mark,
+      age: validDay(day, end) ? days(day, end) : null,
+      plate: draft.plate ?? tags.indexOf(tag),
+      signature: draft.signature?.trim(), tribute: draft.tribute?.trim()
+    };
+  }
+
+  // Keep the original serial numbers even when two tickets share a date and tag.
+  function findTickets(tickets, {tag, query = '', newest = false}) {
+    const key = query.trim().toLowerCase();
+    const serial = /^[#№]?\d{1,3}$/.test(key) ? Number(key.replace(/^[#№]/, '')) : null;
+    const matches = tickets.filter(ticket => {
+      if (tag && tag !== ticket.tag) return false;
+      if (serial !== null) return ticket.number === serial;
+      return [ticket.tag, ticket.day, ticket.title].some(value => value.toLowerCase().includes(key));
+    });
+    return matches.sort((a, b) => {
+      if (a.age === null || b.age === null) return (a.age === null) - (b.age === null);
+      const order = a.day.localeCompare(b.day);
+      return (newest ? -order : order) || a.number - b.number;
+    });
+  }
+
+  return {tags, today, validDay, days, rank, inventory, readCatalog, achievements, ticket, findTickets};
 })();
 if (typeof module !== 'undefined') module.exports = Museum;

@@ -125,9 +125,9 @@ const Printer = (() => {
     c=canvas.getContext('2d');
     c.clearRect(0,0,1440,752);
     c.drawImage(stock,0,0);
-    const {tag,day,end,title,retired,signature,tribute,plate,mark,number}=item;
-    const valid=Museum.validDay(day,end);
-    const age=valid?Museum.days(day,end):null;
+    const {tag,day,end,title,retired,signature,tribute,plate,number,age}=item;
+    const mark=t[item.mark];
+    const valid=age!==null;
     const rank=valid?Museum.rank(day,end):null;
     const en=t===copy.en;
     c.drawImage(Plates.plate(plate),42,94);
@@ -165,6 +165,61 @@ const Printer = (() => {
       valid?age+' '+t.days:'',label,note,retired?signature:''].filter(Boolean);
     canvas.setAttribute('aria-label',description.join(' · '));
     return valid?label+' · '+note:'';
+  }
+
+  // Print at the same resolution as individual tickets, without touching
+  // the editor's canvas, stamp animation or currently displayed ticket.
+  function sheet(canvas, tickets, scope, date, t) {
+    canvas.width=1600;
+    canvas.height=320+tickets.length*800;
+    const page=canvas.getContext('2d'), h=canvas.height;
+    c=page;
+    c.fillStyle='#295243';
+    c.fillRect(0,0,1600,h);
+    frame(32,32,1536,h-64,'#adac83',2);
+    for(const x of [32,1568])for(const y of [32,h-32]){
+      disc(x,y,7,sand);
+      disc(x,y,3,ink);
+    }
+    // Museum pediment and columns, echoing the mark in the site header.
+    c.save();
+    c.translate(79,72);
+    c.lineJoin='round';
+    c.lineCap='round';
+    const logo=new Path2D('M2 28L44 5L86 28ZM5 79H83M12 68H76M24 39L14 59M41 39L31 59M57 39L47 59M74 39L64 59');
+    c.lineWidth=6;
+    c.strokeStyle=cream;
+    c.stroke(logo);
+    c.restore();
+    text('TODOseum',194,119,70,570,cream);
+    text(t.sheetTitle,1520,120,48,680,cream,{align:'right'});
+
+    const leaf=document.createElement('canvas'), imprint=document.createElement('canvas');
+    leaf.width=1440;leaf.height=752;
+    imprint.width=200;imprint.height=130;
+    const labels=[];
+    page.save();
+    page.shadowColor='#0b251b70';
+    page.shadowOffsetY=8;
+    page.shadowBlur=18;
+    tickets.forEach((item,i)=>{
+      ticket(leaf,imprint,item,t);
+      labels.push(leaf.getAttribute('aria-label'));
+      page.drawImage(leaf,80,200+i*800);
+    });
+    page.restore();
+    c=page;
+    const days=tickets.reduce((sum,item)=>sum+item.age,0);
+    const summary=t.sheetTotal(tickets.length,format(days));
+    const printed=scope+'  ·  '+short(date);
+    const y=h-91;
+    const left=text(summary,80,y,37,680,cream);
+    const right=text(printed,1520,y,32,615,sand,{align:'right',weight:500});
+    for(let x=left+120,i=0;x<1480-right;x+=12,i++){
+      const length=i%5?4:11;
+      line(x,y-length,x,y+length,2,'#adac83');
+    }
+    canvas.setAttribute('aria-label',[t.sheetTitle,summary,printed,...labels].join(' · '));
   }
 
   function poster(canvas,data,scope,t) {
@@ -207,5 +262,5 @@ const Printer = (() => {
     text(scope,975,1265,28,375,data.limited?red:ink,{align:'right'});
     canvas.setAttribute('aria-label',[title,scope,data.asOf,data.total+' '+t.total].join(' · '));
   }
-  return {ticket, poster, format};
+  return {ticket, sheet, poster, format};
 })();

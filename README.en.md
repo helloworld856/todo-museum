@@ -20,6 +20,16 @@ TODOseum looks for the oldest surviving TODO, FIXME and HACK comments in a Git r
 
 Captions, signatures and farewells appear on exported tickets. They stay in memory until you reload. Stamping a ticket leaves your repository and original statistics untouched.
 
+## Make a collector’s print
+
+Open **Catalog** below the ticket or in the field report. The three samples are a good place to start.
+
+1. Filter by marker, sort by modification date or search by number, date or caption. Type `#037` for ticket 37. The original numbers stay the same in every view.
+2. Open a row to edit a ticket. Use **+** to pick one to three tickets in print order, or select the first few matches together. Tap a number at the bottom to remove that ticket.
+3. Choose **Preview** and tap the image to zoom in. The 1600-pixel-wide PNG includes your specimens, captions and stamps. The total adds up the days shown on the selected tickets.
+
+Filters use the current ticket details. Samples, custom tickets and scanned collections keep separate selections until you reload. Each new import starts with an empty selection. For larger reports, only the oldest 100 tickets are searchable.
+
 ## Scan a repository
 
 With Git and Node.js 20 or later installed, run this command in the repository you want to scan. No npm login is required.
@@ -28,10 +38,10 @@ With Git and Node.js 20 or later installed, run this command in the repository y
 npx todoseum
 ```
 
-You can also run the [GitHub release](https://github.com/helloworld856/todo-museum/releases/tag/v0.2.0) directly. With npm 12, the following command allows the direct Git reference for this invocation only.
+You can also run the [GitHub release](https://github.com/helloworld856/todo-museum/releases/tag/v0.3.0) directly. With npm 12, the following command allows the direct Git reference for this invocation only.
 
 ```sh
-npx --allow-git=root --ignore-scripts github:helloworld856/todo-museum#v0.2.0
+npx --allow-git=root --ignore-scripts github:helloworld856/todo-museum#v0.3.0
 ```
 
 With npm 10 or 11, omit `--allow-git=root`. You can also skip npm and run the CLI directly from the TODOseum source folder. It has no runtime dependencies.
@@ -87,7 +97,7 @@ jobs:
         with:
           node-version: "24"
           package-manager-cache: false
-      - uses: helloworld856/todo-museum@v0.2.0
+      - uses: helloworld856/todo-museum@v0.3.0
         with:
           path: "."
           output: "museum"

@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const {rank, days, readCatalog, achievements} = require('../web/museum.js');
+const {rank, days, readCatalog, achievements, ticket, findTickets} = require('../web/museum.js');
 const {makeCatalog, renderPage} = require('../exhibit.cjs');
 const options = {today:'2026-01-01',shallow:false,skipped:0,invalidDates:0};
 const catalog = dates => makeCatalog(dates.map(day => ({tag:'TODO', day})),options);
@@ -59,12 +59,65 @@ test('reject malformed, impossible and future report values',()=>{
   ]) assert.throws(()=>read({...data,...bad}));
 });
 
+test('editing a scanned ticket preserves its source, serial number and scan date',()=>{
+  const item=Object.freeze({tag:'TODO',day:'2020-03-15'});
+  const settings={source:'originals',caption:'',asOf:'2021-03-15',now:'2022-03-15',number:39};
+  const original=ticket(item,{title:'  temporary  ',plate:5},settings);
+  assert.equal(original.number,39);
+  assert.equal(original.title,'temporary');
+  assert.equal(original.plate,5);
+  assert.equal(original.mark,'record');
+  assert.equal(original.age,365);
+  const changed=ticket(item,{tag:'HACK',plate:null},settings);
+  assert.equal(changed.age,730);
+  assert.equal(changed.plate,2);
+  assert.equal(changed.mark,'manual');
+  const retired=ticket(item,{retired:true,signature:' A ',tribute:' Done '},{...settings,limited:true});
+  assert.equal(retired.mark,'limited');
+  assert.equal(retired.age,730);
+  assert.equal(retired.signature,'A');
+  assert.equal(retired.tribute,'Done');
+  assert.equal(ticket(item,{day:'2022-01-01'},settings).age,73);
+  assert.equal(ticket(item,{day:''},settings).age,null);
+});
+
+test('sample captions and custom tickets stay independent of any imported report',()=>{
+  const item={tag:'TODO',day:'2025-01-01'};
+  const settings={number:1,source:'examples',caption:'Next week',now:options.today};
+  const sample=ticket(item,{},settings);
+  assert.equal(sample.mark,'sample');
+  assert.equal(sample.age,365);
+  assert.equal(ticket(item,{title:'Tomorrow'},settings).mark,'manual');
+  const blank=ticket(item,{}, {...settings,source:'blank',caption:''});
+  assert.equal(blank.mark,'manual');
+  assert.equal(blank.title,'');
+  assert.equal(blank.end,options.today);
+});
+
+test('catalog filters and sorts edited tickets without renumbering or mutating them',()=>{
+  const list=Object.freeze(['2020-10-01','2018-02-01','2018-02-01',''].map((day,i)=>
+    ticket({tag:'TODO',day},{tag:i===1?'HACK':'TODO',title:i===2?'修复 IE':''},
+      {source:'originals',caption:'',number:i+1,asOf:options.today,now:options.today})));
+  const numbers=filters=>findTickets(list,filters).map(t=>t.number);
+  assert.deepEqual(numbers({}),[2,3,1,4]);
+  assert.deepEqual(numbers({newest:true}),[1,2,3,4]);
+  assert.deepEqual(numbers({query:'  #003 '}),[3]);
+  assert.deepEqual(numbers({query:'2'}),[2]);
+  assert.deepEqual(numbers({query:'2018-02',tag:'TODO'}),[3]);
+  assert.deepEqual(numbers({query:'修复 ie'}),[3]);
+  assert.deepEqual(numbers({query:'hack'}),[2]);
+  assert.deepEqual(numbers({query:'IE',tag:'HACK'}),[]);
+  assert.deepEqual(numbers({query:'['}),[]);
+  assert.equal(list[0].number,1);
+});
+
 test('static demo is self-contained, bilingual and separate from scan snapshots',()=>{
   const html=renderPage();
   assert.doesNotMatch(html,/<script src=|<link rel="stylesheet"/);
   assert.match(html,/id="snapshot">null<\/script>/);
   const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
-  assert.equal(scripts.length,5);
+  assert.equal(scripts.length,6);
+  assert.match(html,/function createBook\(/);
   for (const source of scripts) new vm.Script(source);
   const strings=vm.runInNewContext(scripts.find(source=>source.includes('const copy ='))+'\ncopy');
   assert.deepEqual(Object.keys(strings.zh).sort(),Object.keys(strings.en).sort());

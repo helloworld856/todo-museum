@@ -16,7 +16,9 @@
   <symbol id="terminal" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3.5"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
   <symbol id="left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
   <symbol id="right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
-  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
   <symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8.2 8.2 0 1 1 .9 7M4 5v5h5"/></symbol>
   <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
   <symbol id="close-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
@@ -67,7 +69,7 @@
             <div class="counter-wrap"><span id="counter" aria-hidden="true"></span><select id="collection" data-label="jump"></select></div>
             <button id="next" class="round" data-label="next"><svg><use href="#right"/></svg></button>
           </div>
-          <button id="expand-ticket" class="round" data-label="zoom"><svg><use href="#expand"/></svg></button>
+          <button id="browse" class="pill" aria-haspopup="dialog"><svg><use href="#list"/></svg><span data-i="book"></span></button>
         </div>
       </div>
       <aside class="card editor">
@@ -106,7 +108,10 @@
         <h2 id="time-heading" data-i="byYear"></h2>
         <div id="years"></div>
         <p id="notes"></p>
-        <button class="primary" id="to-tickets"></button>
+        <div class="report-actions">
+          <button class="primary" id="to-tickets"></button>
+          <button id="browse-report" class="pill" aria-haspopup="dialog"><svg><use href="#list"/></svg><span data-i="book"></span></button>
+        </div>
       </div>
       <div class="poster">
         <button id="zoom-poster" data-label="enlarge"><canvas id="poster" width="1080" height="1350" role="img"></canvas></button>
@@ -124,12 +129,70 @@
   <button id="close" class="round" data-label="close"><svg><use href="#close-icon"/></svg></button>
   <h2 id="help-heading" data-i="scan"></h2>
   <p data-i="how"></p>
-  <div class="snippet"><code id="command">todoseum</code><button id="copy" data-label="copy"><svg><use href="#copy-icon"/></svg></button></div>
+  <div class="snippet"><code id="command">npx todoseum</code><button id="copy" data-label="copy"><svg><use href="#copy-icon"/></svg></button></div>
   <p data-i="install"></p>
   <pre>node cli.cjs "/path/to/repo"</pre>
   <p data-i="howOpen"></p>
   <p data-i="howDate"></p>
   <p data-i="howPrivate"></p>
+</dialog>
+<dialog id="book" aria-labelledby="book-heading">
+  <div class="row book-head">
+    <h2 id="book-heading" tabindex="-1"></h2>
+    <button id="book-close" class="round" data-label="close"><svg><use href="#close-icon"/></svg></button>
+  </div>
+  <div id="book-index">
+    <p id="book-hint" role="status"></p>
+    <div class="book-tools">
+      <label class="search">
+        <svg aria-hidden="true"><use href="#search"/></svg>
+        <input id="book-query" type="search" maxlength="64" autocomplete="off" data-label="searchTickets" data-hint="searchTickets">
+      </label>
+      <select id="book-tag" data-label="marker">
+        <option value="" data-i="allMarkers"></option>
+        <option>TODO</option><option>FIXME</option><option>HACK</option>
+      </select>
+      <select id="book-order" data-label="order">
+        <option value="oldest" data-i="oldestFirst"></option>
+        <option value="newest" data-i="newestFirst"></option>
+      </select>
+    </div>
+    <div class="row book-meta">
+      <span id="book-count" role="status"></span>
+      <button id="book-reset" class="link" data-i="clearFilters"></button>
+    </div>
+    <div class="book-results">
+      <ul id="book-list" aria-labelledby="book-heading"></ul>
+      <p id="book-empty" data-i="noMatches" hidden></p>
+    </div>
+    <template id="book-row">
+      <li>
+        <button class="book-edit">
+          <span class="book-info">
+            <span class="book-line"><b></b><strong></strong><span class="book-title"></span></span>
+            <small></small>
+          </span>
+          <span class="book-age"></span>
+        </button>
+        <button class="book-pick round"><svg aria-hidden="true"><use href="#plus"/></svg><span></span></button>
+      </li>
+    </template>
+    <div class="book-bottom">
+      <button id="pick-first" class="link"></button>
+      <div id="picked" hidden></div>
+      <button id="preview-sheet" class="primary"><span data-i="previewSheet"></span><span id="picked-count" aria-live="polite"></span></button>
+    </div>
+  </div>
+  <div id="book-preview" hidden>
+    <p data-i="previewHint"></p>
+    <button id="zoom-sheet" data-label="zoomSheet" aria-describedby="sheet" aria-haspopup="dialog">
+      <canvas id="sheet" width="1" height="1" role="img"></canvas>
+    </button>
+    <div class="book-bottom">
+      <button class="link" id="back-to-book"><svg><use href="#left"/></svg><span data-i="backToBook"></span></button>
+      <button class="primary" id="save-sheet"><svg><use href="#download"/></svg><span data-i="saveSheet"></span></button>
+    </div>
+  </div>
 </dialog>
 <dialog id="viewer">
   <button id="dismiss" class="round" data-label="close"><svg><use href="#close-icon"/></svg></button>
@@ -141,6 +204,7 @@
 <script src="web/illustrations.js"></script>
 <script src="web/strings.js"></script>
 <script src="web/print.js"></script>
+<script src="web/book.js"></script>
 <script src="web/app.js"></script>
 </body>
 </html>
